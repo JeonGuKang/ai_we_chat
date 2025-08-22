@@ -44,8 +44,45 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
-# Environment files
+# Environment files - sensitive configuration
+.env
 .env.dev
 .env.prod
 .env.local
-.env
+.env.*.local
+
+# Android signing files
+android/key.properties
+android/app/upload-keystore.jks
+android/app/release-keystore.jks
+*.keystore
+*.jks
+
+# iOS signing files
+ios/Runner/GoogleService-Info.plist
+ios/firebase_app_id_file.json
+*.mobileprovision
+*.cer
+*.p12
+*.p8
+
+# Firebase
+google-services.json
+GoogleService-Info.plist
+firebase_options.dart
+
+# Generated files
+**/generated_plugin_registrant.dart
+
+# Web
+/web/
+
+# macOS
+/macos/Runner/Configs/Release.xcconfig
+/macos/Runner/Configs/AppInfo.xcconfig
+
+# Windows
+/windows/
+
+# Linux
+/linux/
