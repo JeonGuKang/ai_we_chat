@@ -23,22 +23,24 @@ ENVIRONMENT=development/production
 
 ## 실행 방법
 
-### Android 실행
-```bash
-# 개발 환경
-flutter run --flavor dev --dart-define=ENVIRONMENT=dev -d android
+### 별도 앱으로 설치하기 위한 실행 방법
 
-# 상용 환경
-flutter run --flavor prod --dart-define=ENVIRONMENT=prod -d android
+#### Android (Flavor 사용)
+```bash
+# 개발 환경 - 별도 앱 (com.strongbulb.ai.wechat.ai_we_chat.dev)
+flutter run --flavor dev --dart-define=ENVIRONMENT=dev
+
+# 상용 환경 - 별도 앱 (com.strongbulb.ai.wechat.ai_we_chat)  
+flutter run --flavor prod --dart-define=ENVIRONMENT=prod
 ```
 
-### iOS 실행
+#### iOS (Bundle ID 분리)
 ```bash
-# 개발 환경 (iOS는 flavor 대신 dart-define만 사용)
-flutter run --dart-define=ENVIRONMENT=dev -d ios
+# 개발 환경 - 별도 앱 (com.strongbulb.ai.wechat.aiWeChat.dev)
+flutter run --dart-define=ENVIRONMENT=dev --dart-define=BUNDLE_SUFFIX=.dev --dart-define=APP_NAME="AI WeChat Dev"
 
-# 상용 환경
-flutter run --dart-define=ENVIRONMENT=prod -d ios
+# 상용 환경 - 별도 앱 (com.strongbulb.ai.wechat.aiWeChat)
+flutter run --dart-define=ENVIRONMENT=prod --dart-define=BUNDLE_SUFFIX= --dart-define=APP_NAME="AI WeChat"
 ```
 
 ### VS Code에서 실행
@@ -58,28 +60,28 @@ Run and Debug 패널에서 다음 옵션들을 사용할 수 있습니다:
 
 ## 빌드
 
-### Android
+### Android (별도 앱으로 빌드)
 ```bash
-# 개발용 APK
+# 개발용 APK - 별도 패키지
 flutter build apk --flavor dev --dart-define=ENVIRONMENT=dev
 
-# 상용 APK
+# 상용 APK - 별도 패키지
 flutter build apk --flavor prod --dart-define=ENVIRONMENT=prod
 
-# 개발용 App Bundle
+# 개발용 App Bundle - 별도 패키지
 flutter build appbundle --flavor dev --dart-define=ENVIRONMENT=dev
 
-# 상용 App Bundle
+# 상용 App Bundle - 별도 패키지
 flutter build appbundle --flavor prod --dart-define=ENVIRONMENT=prod
 ```
 
-### iOS
+### iOS (별도 앱으로 빌드)
 ```bash
-# 개발용 (iOS는 flavor 대신 dart-define만 사용)
-flutter build ios --dart-define=ENVIRONMENT=dev
+# 개발용 - 별도 Bundle ID (.dev 접미사)
+flutter build ios --dart-define=ENVIRONMENT=dev --dart-define=BUNDLE_SUFFIX=.dev --dart-define=APP_NAME="AI WeChat Dev"
 
-# 상용
-flutter build ios --dart-define=ENVIRONMENT=prod
+# 상용 - 별도 Bundle ID (접미사 없음)
+flutter build ios --dart-define=ENVIRONMENT=prod --dart-define=BUNDLE_SUFFIX= --dart-define=APP_NAME="AI WeChat"
 ```
 
 ## 환경별 특징

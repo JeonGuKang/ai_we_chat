@@ -1,0 +1,5 @@
+#include "Release.xcconfig"
+
+// Development Release configuration overrides
+PRODUCT_BUNDLE_IDENTIFIER = com.strongbulb.aiwechat.dev
+PRODUCT_NAME = AI WeChat Dev

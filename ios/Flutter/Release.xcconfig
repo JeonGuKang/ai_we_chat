@@ -1,1 +1,6 @@
 #include "Generated.xcconfig"
+
+// Default values for production environment  
+BUNDLE_ID_SUFFIX = 
+PRODUCT_NAME = AI WeChat
+PRODUCT_BUNDLE_IDENTIFIER = com.strongbulb.ai.wechat.aiwechat

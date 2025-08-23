@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.strongbulb.ai.wechat.ai_we_chat"
+    namespace = "com.strongbulb.aiwechat"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -21,28 +21,19 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.strongbulb.ai.wechat.ai_we_chat"
+        val bundleSuffix = project.findProperty("dart.BUNDLE_SUFFIX") ?: ""
+        applicationId = "com.strongbulb.aiwechat$bundleSuffix"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        
+        val appName = project.findProperty("dart.APP_NAME") ?: "AI WeChat"
+        resValue("string", "app_name", appName.toString())
     }
 
-    flavorDimensions += "environment"
-    productFlavors {
-        create("dev") {
-            dimension = "environment"
-            applicationIdSuffix = ".dev"
-            versionNameSuffix = "-dev"
-            resValue("string", "app_name", "AI WeChat Dev")
-        }
-        create("prod") {
-            dimension = "environment"
-            resValue("string", "app_name", "AI WeChat")
-        }
-    }
 
     buildTypes {
         debug {
