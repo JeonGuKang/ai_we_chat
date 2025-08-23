@@ -1,13 +1,13 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
-part of 'app_state_data.dart';
+part of 'app_state.dart';
 
 // **************************************************************************
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$AppStateDataImpl _$$AppStateDataImplFromJson(Map<String, dynamic> json) =>
-    _$AppStateDataImpl(
+_$AppStateImpl _$$AppStateImplFromJson(Map<String, dynamic> json) =>
+    _$AppStateImpl(
       isLoading: json['isLoading'] as bool? ?? false,
       currentTheme:
           $enumDecodeNullable(_$AppThemeEnumMap, json['currentTheme']) ??
@@ -15,7 +15,7 @@ _$AppStateDataImpl _$$AppStateDataImplFromJson(Map<String, dynamic> json) =>
       language: json['language'] as String? ?? 'ko',
     );
 
-Map<String, dynamic> _$$AppStateDataImplToJson(_$AppStateDataImpl instance) =>
+Map<String, dynamic> _$$AppStateImplToJson(_$AppStateImpl instance) =>
     <String, dynamic>{
       'isLoading': instance.isLoading,
       'currentTheme': _$AppThemeEnumMap[instance.currentTheme]!,

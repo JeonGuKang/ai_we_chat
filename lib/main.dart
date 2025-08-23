@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'providers/index.dart';
-import 'models/index.dart';
+import 'presentation/providers/app_providers.dart';
+import 'domain/entities/index.dart';
+import 'core/constants/app_constants.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -22,12 +23,12 @@ class MyApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final environmentData = ref.watch(environmentProvider);
-    final appState = ref.watch(appStateProvider);
+    final appViewModel = ref.watch(appViewModelProvider.notifier);
+    final appState = ref.watch(appViewModelProvider);
 
     return MaterialApp(
-      title: environmentData.appName,
-      debugShowCheckedModeBanner: environmentData.debugMode,
+      title: AppConstants.appName,
+      debugShowCheckedModeBanner: false,
       theme: _buildLightTheme(),
       darkTheme: _buildDarkTheme(),
       themeMode: _getThemeMode(appState.currentTheme),
@@ -77,34 +78,35 @@ class MyHomePage extends ConsumerStatefulWidget {
 class _MyHomePageState extends ConsumerState<MyHomePage> {
   @override
   Widget build(BuildContext context) {
-    final counter = ref.watch(counterProvider);
-    final appState = ref.watch(appStateProvider);
-    final environmentData = ref.watch(environmentProvider);
+    final appViewModel = ref.watch(appViewModelProvider.notifier);
+    final appState = ref.watch(appViewModelProvider);
 
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        title: Text('${environmentData.appName} Home Page'),
+        title: Text('${AppConstants.appName} Home Page'),
         actions: [
-          // 테마 토글 버튼
+          // 테마 변경 버튼
           PopupMenuButton<AppTheme>(
             icon: Icon(_getThemeIcon(appState.currentTheme)),
-            onSelected: (AppTheme theme) {
-              ref.read(appStateProvider.notifier).setTheme(theme);
+            onSelected: (AppTheme theme) async {
+              await appViewModel.changeTheme(theme);
               // 테마 변경 시 시각적 피드백
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text('테마가 ${_getThemeName(theme)}로 변경되었습니다'),
-                  duration: const Duration(seconds: 1),
-                ),
-              );
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text('테마가 ${theme.name}로 변경되었습니다'),
+                    duration: const Duration(seconds: 1),
+                  ),
+                );
+              }
             },
             itemBuilder: (BuildContext context) => [
               PopupMenuItem<AppTheme>(
                 value: AppTheme.light,
                 child: Row(
                   children: [
-                    Icon(Icons.light_mode, color: Colors.orange),
+                    Icon(Icons.light_mode, color: Color(0xFFFF9800)),
                     const SizedBox(width: 8),
                     const Text('라이트 모드'),
                   ],
@@ -114,7 +116,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> {
                 value: AppTheme.dark,
                 child: Row(
                   children: [
-                    Icon(Icons.dark_mode, color: Colors.blue),
+                    Icon(Icons.dark_mode, color: Color(0xFF2196F3)),
                     const SizedBox(width: 8),
                     const Text('다크 모드'),
                   ],
@@ -124,26 +126,23 @@ class _MyHomePageState extends ConsumerState<MyHomePage> {
                 value: AppTheme.system,
                 child: Row(
                   children: [
-                    Icon(Icons.settings_system_daydream, color: Colors.grey),
-                    const SizedBox(width: 8),
-                    const Text(
-                      '시스템ㄴㅁㅇㄹㅁㅇㄴㄹㅁㅇㄴㄹㅁㄴㅇㄹㅁㄴㄹㅇㅁㄴㅇㄹㅁㄴㅇㄹㅁㄴㅇㄹㄴㅇㄹㅁㄹㅁㅇㄴㄹㄴㅁㅇ 설정',
+                    Icon(
+                      Icons.settings_system_daydream,
+                      color: Color(0xFF9E9E9E),
                     ),
+                    const SizedBox(width: 8),
+                    const Text('시스템 설정'),
                   ],
                 ),
               ),
             ],
           ),
-          // 디버그 모드 토글 버튼
+          // 로딩 상태 토글 버튼
           IconButton(
-            onPressed: () {
-              ref.read(environmentProvider.notifier).toggleDebugMode();
+            onPressed: () async {
+              await appViewModel.setLoading(!appState.isLoading);
             },
-            icon: Icon(
-              environmentData.debugMode
-                  ? Icons.bug_report
-                  : Icons.bug_report_outlined,
-            ),
+            icon: Icon(appState.isLoading ? Icons.pause : Icons.play_arrow),
           ),
         ],
       ),
@@ -153,14 +152,12 @@ class _MyHomePageState extends ConsumerState<MyHomePage> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
-                Text('Environment: ${environmentData.name}'),
-                Text('API URL: ${environmentData.apiBaseUrl}'),
+                Text('Current Theme: ${appState.currentTheme.name}'),
+                Text('Language: ${appState.currentLanguage}'),
                 const SizedBox(height: 20),
-                const Text(
-                  'You have pushㄴㅁㅇㄹㅁㄴㅇㄹㄴㅁㅇㄹㄴㅁㅇㄹㅁㄴㅇㄹㄴㅇㄹㅇㄴㅁㄹㄴㅇㄹed the button this many times:',
-                ),
+                const Text('You have pushed the button this many times:'),
                 Text(
-                  '$counter',
+                  '0', // TODO: Counter 기능 추가
                   style: Theme.of(context).textTheme.headlineMedium,
                 ),
                 const SizedBox(height: 20),
@@ -168,17 +165,10 @@ class _MyHomePageState extends ConsumerState<MyHomePage> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     ElevatedButton(
-                      onPressed: () {
-                        ref.read(counterProvider.notifier).decrement();
+                      onPressed: () async {
+                        await appViewModel.resetAppState();
                       },
-                      child: const Icon(Icons.remove),
-                    ),
-                    const SizedBox(width: 20),
-                    ElevatedButton(
-                      onPressed: () {
-                        ref.read(counterProvider.notifier).reset();
-                      },
-                      child: const Text('Reset'),
+                      child: const Text('Reset App State'),
                     ),
                   ],
                 ),
@@ -194,10 +184,13 @@ class _MyHomePageState extends ConsumerState<MyHomePage> {
         ],
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          ref.read(counterProvider.notifier).increment();
+        onPressed: () async {
+          await appViewModel.setLoading(true);
+          // TODO: 실제 작업 수행
+          await Future.delayed(const Duration(seconds: 2));
+          await appViewModel.setLoading(false);
         },
-        tooltip: 'Increment',
+        tooltip: 'Perform Action',
         child: const Icon(Icons.add),
       ),
     );
@@ -211,17 +204,6 @@ class _MyHomePageState extends ConsumerState<MyHomePage> {
         return Icons.dark_mode;
       case AppTheme.system:
         return Icons.settings_system_daydream;
-    }
-  }
-
-  String _getThemeName(AppTheme theme) {
-    switch (theme) {
-      case AppTheme.light:
-        return '라이트 모드';
-      case AppTheme.dark:
-        return '다크 모드';
-      case AppTheme.system:
-        return '시스템 설정';
     }
   }
 }

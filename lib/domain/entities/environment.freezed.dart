@@ -3,7 +3,7 @@
 // ignore_for_file: type=lint
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
-part of 'environment_data.dart';
+part of 'environment.dart';
 
 // **************************************************************************
 // FreezedGenerator
@@ -15,48 +15,48 @@ final _privateConstructorUsedError = UnsupportedError(
   'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models',
 );
 
-EnvironmentData _$EnvironmentDataFromJson(Map<String, dynamic> json) {
-  return _EnvironmentData.fromJson(json);
+Environment _$EnvironmentFromJson(Map<String, dynamic> json) {
+  return _Environment.fromJson(json);
 }
 
 /// @nodoc
-mixin _$EnvironmentData {
+mixin _$Environment {
   String get name => throw _privateConstructorUsedError;
   String get apiBaseUrl => throw _privateConstructorUsedError;
   bool get debugMode => throw _privateConstructorUsedError;
   String get appName => throw _privateConstructorUsedError;
 
-  /// Serializes this EnvironmentData to a JSON map.
+  /// Serializes this Environment to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
 
-  /// Create a copy of EnvironmentData
+  /// Create a copy of Environment
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
-  $EnvironmentDataCopyWith<EnvironmentData> get copyWith =>
+  $EnvironmentCopyWith<Environment> get copyWith =>
       throw _privateConstructorUsedError;
 }
 
 /// @nodoc
-abstract class $EnvironmentDataCopyWith<$Res> {
-  factory $EnvironmentDataCopyWith(
-    EnvironmentData value,
-    $Res Function(EnvironmentData) then,
-  ) = _$EnvironmentDataCopyWithImpl<$Res, EnvironmentData>;
+abstract class $EnvironmentCopyWith<$Res> {
+  factory $EnvironmentCopyWith(
+    Environment value,
+    $Res Function(Environment) then,
+  ) = _$EnvironmentCopyWithImpl<$Res, Environment>;
   @useResult
   $Res call({String name, String apiBaseUrl, bool debugMode, String appName});
 }
 
 /// @nodoc
-class _$EnvironmentDataCopyWithImpl<$Res, $Val extends EnvironmentData>
-    implements $EnvironmentDataCopyWith<$Res> {
-  _$EnvironmentDataCopyWithImpl(this._value, this._then);
+class _$EnvironmentCopyWithImpl<$Res, $Val extends Environment>
+    implements $EnvironmentCopyWith<$Res> {
+  _$EnvironmentCopyWithImpl(this._value, this._then);
 
   // ignore: unused_field
   final $Val _value;
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of EnvironmentData
+  /// Create a copy of Environment
   /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
@@ -91,27 +91,27 @@ class _$EnvironmentDataCopyWithImpl<$Res, $Val extends EnvironmentData>
 }
 
 /// @nodoc
-abstract class _$$EnvironmentDataImplCopyWith<$Res>
-    implements $EnvironmentDataCopyWith<$Res> {
-  factory _$$EnvironmentDataImplCopyWith(
-    _$EnvironmentDataImpl value,
-    $Res Function(_$EnvironmentDataImpl) then,
-  ) = __$$EnvironmentDataImplCopyWithImpl<$Res>;
+abstract class _$$EnvironmentImplCopyWith<$Res>
+    implements $EnvironmentCopyWith<$Res> {
+  factory _$$EnvironmentImplCopyWith(
+    _$EnvironmentImpl value,
+    $Res Function(_$EnvironmentImpl) then,
+  ) = __$$EnvironmentImplCopyWithImpl<$Res>;
   @override
   @useResult
   $Res call({String name, String apiBaseUrl, bool debugMode, String appName});
 }
 
 /// @nodoc
-class __$$EnvironmentDataImplCopyWithImpl<$Res>
-    extends _$EnvironmentDataCopyWithImpl<$Res, _$EnvironmentDataImpl>
-    implements _$$EnvironmentDataImplCopyWith<$Res> {
-  __$$EnvironmentDataImplCopyWithImpl(
-    _$EnvironmentDataImpl _value,
-    $Res Function(_$EnvironmentDataImpl) _then,
+class __$$EnvironmentImplCopyWithImpl<$Res>
+    extends _$EnvironmentCopyWithImpl<$Res, _$EnvironmentImpl>
+    implements _$$EnvironmentImplCopyWith<$Res> {
+  __$$EnvironmentImplCopyWithImpl(
+    _$EnvironmentImpl _value,
+    $Res Function(_$EnvironmentImpl) _then,
   ) : super(_value, _then);
 
-  /// Create a copy of EnvironmentData
+  /// Create a copy of Environment
   /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
@@ -122,7 +122,7 @@ class __$$EnvironmentDataImplCopyWithImpl<$Res>
     Object? appName = null,
   }) {
     return _then(
-      _$EnvironmentDataImpl(
+      _$EnvironmentImpl(
         name: null == name
             ? _value.name
             : name // ignore: cast_nullable_to_non_nullable
@@ -146,16 +146,16 @@ class __$$EnvironmentDataImplCopyWithImpl<$Res>
 
 /// @nodoc
 @JsonSerializable()
-class _$EnvironmentDataImpl implements _EnvironmentData {
-  const _$EnvironmentDataImpl({
+class _$EnvironmentImpl implements _Environment {
+  const _$EnvironmentImpl({
     required this.name,
     required this.apiBaseUrl,
     this.debugMode = false,
     required this.appName,
   });
 
-  factory _$EnvironmentDataImpl.fromJson(Map<String, dynamic> json) =>
-      _$$EnvironmentDataImplFromJson(json);
+  factory _$EnvironmentImpl.fromJson(Map<String, dynamic> json) =>
+      _$$EnvironmentImplFromJson(json);
 
   @override
   final String name;
@@ -169,14 +169,14 @@ class _$EnvironmentDataImpl implements _EnvironmentData {
 
   @override
   String toString() {
-    return 'EnvironmentData(name: $name, apiBaseUrl: $apiBaseUrl, debugMode: $debugMode, appName: $appName)';
+    return 'Environment(name: $name, apiBaseUrl: $apiBaseUrl, debugMode: $debugMode, appName: $appName)';
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$EnvironmentDataImpl &&
+            other is _$EnvironmentImpl &&
             (identical(other.name, name) || other.name == name) &&
             (identical(other.apiBaseUrl, apiBaseUrl) ||
                 other.apiBaseUrl == apiBaseUrl) &&
@@ -190,33 +190,30 @@ class _$EnvironmentDataImpl implements _EnvironmentData {
   int get hashCode =>
       Object.hash(runtimeType, name, apiBaseUrl, debugMode, appName);
 
-  /// Create a copy of EnvironmentData
+  /// Create a copy of Environment
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   @pragma('vm:prefer-inline')
-  _$$EnvironmentDataImplCopyWith<_$EnvironmentDataImpl> get copyWith =>
-      __$$EnvironmentDataImplCopyWithImpl<_$EnvironmentDataImpl>(
-        this,
-        _$identity,
-      );
+  _$$EnvironmentImplCopyWith<_$EnvironmentImpl> get copyWith =>
+      __$$EnvironmentImplCopyWithImpl<_$EnvironmentImpl>(this, _$identity);
 
   @override
   Map<String, dynamic> toJson() {
-    return _$$EnvironmentDataImplToJson(this);
+    return _$$EnvironmentImplToJson(this);
   }
 }
 
-abstract class _EnvironmentData implements EnvironmentData {
-  const factory _EnvironmentData({
+abstract class _Environment implements Environment {
+  const factory _Environment({
     required final String name,
     required final String apiBaseUrl,
     final bool debugMode,
     required final String appName,
-  }) = _$EnvironmentDataImpl;
+  }) = _$EnvironmentImpl;
 
-  factory _EnvironmentData.fromJson(Map<String, dynamic> json) =
-      _$EnvironmentDataImpl.fromJson;
+  factory _Environment.fromJson(Map<String, dynamic> json) =
+      _$EnvironmentImpl.fromJson;
 
   @override
   String get name;
@@ -227,10 +224,10 @@ abstract class _EnvironmentData implements EnvironmentData {
   @override
   String get appName;
 
-  /// Create a copy of EnvironmentData
+  /// Create a copy of Environment
   /// with the given fields replaced by the non-null parameter values.
   @override
   @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$EnvironmentDataImplCopyWith<_$EnvironmentDataImpl> get copyWith =>
+  _$$EnvironmentImplCopyWith<_$EnvironmentImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
