@@ -1,144 +1,176 @@
-# AI WeChat
+# AI We Chat
 
-AI WeChat은 flutter_dotenv를 사용하여 개발 환경과 상용 환경을 분리한 Flutter 애플리케이션입니다.
+AI We Chat is a Flutter application that demonstrates modern Flutter development practices including state management with Riverpod and data modeling with Freezed.
 
-## 환경 설정
+## 🚀 Getting Started
 
-### 필수 파일
-프로젝트를 실행하기 전에 환경 파일을 설정해야 합니다:
+### Prerequisites
+- Flutter SDK ^3.9.0
+- Dart SDK ^3.9.0
 
-1. `.env.example` 파일을 참고하여 다음 파일들을 생성하세요:
-   - `.env.dev` (개발 환경)
-   - `.env.prod` (상용 환경)
+### Installation
+1. Clone the repository
+2. Install dependencies:
+   ```bash
+   flutter pub get
+   ```
+3. Run the app:
+   ```bash
+   flutter run
+   ```
 
-### 환경 변수
-각 환경 파일에는 다음 변수들이 포함되어야 합니다:
+## 🏗️ Project Structure
+
 ```
-APP_NAME=앱 이름
-API_BASE_URL=API 서버 URL
-DEBUG_MODE=true/false
-LOG_LEVEL=debug/info/error
-ENVIRONMENT=development/production
+lib/
+├── config/           # Configuration files
+├── entry/           # Entry points for different environments
+├── models/          # Data models using Freezed
+├── providers/       # Riverpod state management
+└── main.dart        # Main application entry point
 ```
 
-## 실행 방법
+## 📱 Features
 
-### 별도 앱으로 설치하기 위한 실행 방법
+- **State Management**: Riverpod for reactive state management
+- **Data Models**: Freezed for immutable data classes
+- **JSON Serialization**: json_serializable for API communication
+- **Environment Support**: Multiple environment configurations (dev, prod)
+- **Modern UI**: Material Design 3 with theme support
 
-#### Android (Flavor 사용)
+## 🛠️ Development Guidelines
+
+### State Management with Riverpod
+
+- Use `@riverpod` annotation for creating providers
+- Prefer `ConsumerWidget` over `StatelessWidget` when state is needed
+- Use `ConsumerStatefulWidget` for complex stateful widgets
+- Access providers using `ref.watch()` for reactive updates
+- Use `ref.read()` for one-time actions
+
+### Data Modeling with Freezed
+
+- All data classes must use Freezed for immutability
+- Include `@freezed` annotation on all model classes
+- Use `@Default()` for optional fields with default values
+- Include `@JsonValue()` for enum serialization
+- Always generate both `.freezed.dart` and `.g.dart` files
+
+### JSON Serialization
+
+- Use `json_annotation` for JSON field customization
+- Include `fromJson` and `toJson` factory constructors
+- Use `@JsonKey()` for custom field mapping
+- Generate serialization code with build_runner
+
+### Code Generation
+
+Run the following command to generate all necessary code:
 ```bash
-# 개발 환경 - 별도 앱 (com.strongbulb.ai.wechat.ai_we_chat.dev)
-flutter run --flavor dev --dart-define=ENVIRONMENT=dev
-
-# 상용 환경 - 별도 앱 (com.strongbulb.ai.wechat.ai_we_chat)  
-flutter run --flavor prod --dart-define=ENVIRONMENT=prod
+flutter packages pub run build_runner build --delete-conflicting-outputs
 ```
 
-#### iOS (Bundle ID 분리)
+Or watch for changes:
 ```bash
-# 개발 환경 - 별도 앱 (com.strongbulb.ai.wechat.aiWeChat.dev)
-flutter run --dart-define=ENVIRONMENT=dev --dart-define=BUNDLE_SUFFIX=.dev --dart-define=APP_NAME="AI WeChat Dev"
-
-# 상용 환경 - 별도 앱 (com.strongbulb.ai.wechat.aiWeChat)
-flutter run --dart-define=ENVIRONMENT=prod --dart-define=BUNDLE_SUFFIX= --dart-define=APP_NAME="AI WeChat"
+flutter packages pub run build_runner watch
 ```
 
-### VS Code에서 실행
-Run and Debug 패널에서 다음 옵션들을 사용할 수 있습니다:
+### File Naming Conventions
 
-**디버그 모드:**
-- **Flutter (Dev Debug - Android)** - 개발 환경 Android 디버그
-- **Flutter (Dev Debug - iOS)** - 개발 환경 iOS 디버그
-- **Flutter (Prod Debug - Android)** - 상용 환경 Android 디버그  
-- **Flutter (Prod Debug - iOS)** - 상용 환경 iOS 디버그
+- **Models**: `snake_case.dart` (e.g., `user_profile.dart`)
+- **Providers**: `snake_case_provider.dart` (e.g., `user_provider.dart`)
+- **Generated files**: Automatically created with `.freezed.dart` and `.g.dart` extensions
 
-**릴리즈 모드:**
-- **Flutter (Dev Release - Android)** - 개발 환경 Android 릴리즈
-- **Flutter (Dev Release - iOS)** - 개발 환경 iOS 릴리즈
-- **Flutter (Prod Release - Android)** - 상용 환경 Android 릴리즈
-- **Flutter (Prod Release - iOS)** - 상용 환경 iOS 릴리즈
+### Model Structure Example
 
-## 빌드
+```dart
+@freezed
+class User with _$User {
+  const factory User({
+    required String id,
+    required String name,
+    @Default('') String email,
+    @Default(UserRole.user) UserRole role,
+  }) = _User;
 
-### Android (별도 앱으로 빌드)
+  factory User.fromJson(Map<String, dynamic> json) => _$UserFromJson(json);
+}
+
+enum UserRole {
+  @JsonValue('admin')
+  admin,
+  @JsonValue('user')
+  user,
+}
+```
+
+### Provider Structure Example
+
+```dart
+@riverpod
+class UserState extends _$UserState {
+  @override
+  User? build() => null;
+
+  void setUser(User user) {
+    state = user;
+  }
+
+  void clearUser() {
+    state = null;
+  }
+}
+```
+
+## 🔧 Dependencies
+
+### Core Dependencies
+- `flutter_riverpod`: State management
+- `riverpod_annotation`: Code generation for Riverpod
+- `freezed_annotation`: Immutable data classes
+- `json_annotation`: JSON serialization
+
+### Dev Dependencies
+- `build_runner`: Code generation
+- `riverpod_generator`: Riverpod code generation
+- `freezed`: Freezed code generation
+- `json_serializable`: JSON serialization code generation
+
+## 📝 Environment Configuration
+
+The app supports multiple environments:
+- **Development**: `.env.dev`
+- **Production**: `.env.prod`
+
+Environment variables are loaded based on the `ENVIRONMENT` build argument.
+
+## 🚀 Build Commands
+
+### Development
 ```bash
-# 개발용 APK - 별도 패키지
-flutter build apk --flavor dev --dart-define=ENVIRONMENT=dev
-
-# 상용 APK - 별도 패키지
-flutter build apk --flavor prod --dart-define=ENVIRONMENT=prod
-
-# 개발용 App Bundle - 별도 패키지
-flutter build appbundle --flavor dev --dart-define=ENVIRONMENT=dev
-
-# 상용 App Bundle - 별도 패키지
-flutter build appbundle --flavor prod --dart-define=ENVIRONMENT=prod
+flutter run --dart-define=ENVIRONMENT=dev
 ```
 
-### iOS (별도 앱으로 빌드)
+### Production
 ```bash
-# 개발용 - 별도 Bundle ID (.dev 접미사)
-flutter build ios --dart-define=ENVIRONMENT=dev --dart-define=BUNDLE_SUFFIX=.dev --dart-define=APP_NAME="AI WeChat Dev"
-
-# 상용 - 별도 Bundle ID (접미사 없음)
-flutter build ios --dart-define=ENVIRONMENT=prod --dart-define=BUNDLE_SUFFIX= --dart-define=APP_NAME="AI WeChat"
+flutter run --dart-define=ENVIRONMENT=prod
 ```
 
-## 환경별 특징
+## 📚 Additional Resources
 
-### 개발 환경 (dev)
-- **Android 패키지**: `com.strongbulb.ai.wechat.ai_we_chat.dev`
-- **iOS Bundle ID**: `com.strongbulb.ai.wechat.aiWeChat.dev`
-- 앱 이름: "AI WeChat Dev"
-- 디버그 모드 활성화
-- 개발용 API 서버 사용
-- **별도 앱으로 설치됨** (상용 버전과 동시 설치 가능)
+- [Riverpod Documentation](https://riverpod.dev/)
+- [Freezed Documentation](https://pub.dev/packages/freezed)
+- [JSON Serializable Documentation](https://pub.dev/packages/json_serializable)
+- [Flutter Documentation](https://flutter.dev/)
 
-### 상용 환경 (prod)
-- **Android 패키지**: `com.strongbulb.ai.wechat.ai_we_chat`
-- **iOS Bundle ID**: `com.strongbulb.ai.wechat.aiWeChat`
-- 앱 이름: "AI WeChat"
-- 디버그 모드 비활성화
-- 상용 API 서버 사용
+## 🤝 Contributing
 
-## 패키지 분리 효과
+1. Follow the established coding conventions
+2. Use Freezed for all data models
+3. Implement proper JSON serialization
+4. Write tests for new features
+5. Update documentation as needed
 
-개발 환경과 상용 환경이 **완전히 별도의 앱**으로 설치되므로:
-- 한 기기에 개발용 앱과 상용 앱을 동시에 설치 가능
-- 각각 독립적인 데이터와 설정을 가짐
-- 상용 앱에 영향 없이 개발/테스트 가능
+## 📄 License
 
-## 개발 도구
-
-### 의존성 설치
-```bash
-flutter pub get
-```
-
-### 코드 분석
-```bash
-flutter analyze
-```
-
-### 코드 포맷팅
-```bash
-flutter format .
-```
-
-### 테스트 실행
-```bash
-flutter test
-```
-
-## Getting Started
-
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+This project is licensed under the MIT License.

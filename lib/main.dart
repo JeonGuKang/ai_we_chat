@@ -1,121 +1,227 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'config/environment.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'providers/index.dart';
+import 'models/index.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
+
   // Load environment file based on flavor
-  const String environment = String.fromEnvironment('ENVIRONMENT', defaultValue: 'dev');
+  const String environment = String.fromEnvironment(
+    'ENVIRONMENT',
+    defaultValue: 'dev',
+  );
   await dotenv.load(fileName: '.env.$environment');
-  
+
   runApp(const MyApp());
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends ConsumerWidget {
   const MyApp({super.key});
 
-  // This widget is the root of your application.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final environmentData = ref.watch(environmentProvider);
+    final appState = ref.watch(appStateProvider);
+
     return MaterialApp(
-      title: AppEnvironment.appName,
-      debugShowCheckedModeBanner: AppEnvironment.debugMode,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-      ),
-      home: MyHomePage(title: '${AppEnvironment.appName} Home Page'),
+      title: environmentData.appName,
+      debugShowCheckedModeBanner: environmentData.debugMode,
+      theme: _buildLightTheme(),
+      darkTheme: _buildDarkTheme(),
+      themeMode: _getThemeMode(appState.currentTheme),
+      home: const MyHomePage(),
     );
   }
-}
 
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
-
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
-
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
-
-  final String title;
-
-  @override
-  State<MyHomePage> createState() => _MyHomePageState();
-}
-
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
-
-  void _incrementCounter() {
-    setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _counter++;
-    });
+  ThemeData _buildLightTheme() {
+    return ThemeData(
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: Colors.deepPurple,
+        brightness: Brightness.light,
+      ),
+      useMaterial3: true,
+    );
   }
 
+  ThemeData _buildDarkTheme() {
+    return ThemeData(
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: Colors.deepPurple,
+        brightness: Brightness.dark,
+      ),
+      useMaterial3: true,
+    );
+  }
+
+  ThemeMode _getThemeMode(AppTheme theme) {
+    switch (theme) {
+      case AppTheme.light:
+        return ThemeMode.light;
+      case AppTheme.dark:
+        return ThemeMode.dark;
+      case AppTheme.system:
+        return ThemeMode.system;
+    }
+  }
+}
+
+class MyHomePage extends ConsumerStatefulWidget {
+  const MyHomePage({super.key});
+
+  @override
+  ConsumerState<MyHomePage> createState() => _MyHomePageState();
+}
+
+class _MyHomePageState extends ConsumerState<MyHomePage> {
   @override
   Widget build(BuildContext context) {
-    // This method is rerun every time setState is called, for instance as done
-    // by the _incrementCounter method above.
-    //
-    // The Flutter framework has been optimized to make rerunning build methods
-    // fast, so that you can just rebuild anything that needs updating rather
-    // than having to individually change instances of widgets.
+    final counter = ref.watch(counterProvider);
+    final appState = ref.watch(appStateProvider);
+    final environmentData = ref.watch(environmentProvider);
+
     return Scaffold(
       appBar: AppBar(
-        // TRY THIS: Try changing the color here to a specific color (to
-        // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
-        // change color while the other colors stay the same.
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        // Here we take the value from the MyHomePage object that was created by
-        // the App.build method, and use it to set our appbar title.
-        title: Text(widget.title),
-      ),
-      body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
-        child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            Text('Environment: ${AppEnvironment.current.name}'),
-            Text('API URL: ${AppEnvironment.apiBaseUrl}'),
-            Text('Bundle ID: ${AppEnvironment.bundleId}'),
-            Text('Package: ${AppEnvironment.packageName}'),
-            const SizedBox(height: 20),
-            const Text('You have pushed the button this many times:'),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
+        title: Text('${environmentData.appName} Home Page'),
+        actions: [
+          // 테마 토글 버튼
+          PopupMenuButton<AppTheme>(
+            icon: Icon(_getThemeIcon(appState.currentTheme)),
+            onSelected: (AppTheme theme) {
+              ref.read(appStateProvider.notifier).setTheme(theme);
+              // 테마 변경 시 시각적 피드백
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('테마가 ${_getThemeName(theme)}로 변경되었습니다'),
+                  duration: const Duration(seconds: 1),
+                ),
+              );
+            },
+            itemBuilder: (BuildContext context) => [
+              PopupMenuItem<AppTheme>(
+                value: AppTheme.light,
+                child: Row(
+                  children: [
+                    Icon(Icons.light_mode, color: Colors.orange),
+                    const SizedBox(width: 8),
+                    const Text('라이트 모드'),
+                  ],
+                ),
+              ),
+              PopupMenuItem<AppTheme>(
+                value: AppTheme.dark,
+                child: Row(
+                  children: [
+                    Icon(Icons.dark_mode, color: Colors.blue),
+                    const SizedBox(width: 8),
+                    const Text('다크 모드'),
+                  ],
+                ),
+              ),
+              PopupMenuItem<AppTheme>(
+                value: AppTheme.system,
+                child: Row(
+                  children: [
+                    Icon(Icons.settings_system_daydream, color: Colors.grey),
+                    const SizedBox(width: 8),
+                    const Text(
+                      '시스템ㄴㅁㅇㄹㅁㅇㄴㄹㅁㅇㄴㄹㅁㄴㅇㄹㅁㄴㄹㅇㅁㄴㅇㄹㅁㄴㅇㄹㅁㄴㅇㄹㄴㅇㄹㅁㄹㅁㅇㄴㄹㄴㅁㅇ 설정',
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          // 디버그 모드 토글 버튼
+          IconButton(
+            onPressed: () {
+              ref.read(environmentProvider.notifier).toggleDebugMode();
+            },
+            icon: Icon(
+              environmentData.debugMode
+                  ? Icons.bug_report
+                  : Icons.bug_report_outlined,
             ),
-          ],
-        ),
+          ),
+        ],
+      ),
+      body: Stack(
+        children: [
+          Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: <Widget>[
+                Text('Environment: ${environmentData.name}'),
+                Text('API URL: ${environmentData.apiBaseUrl}'),
+                const SizedBox(height: 20),
+                const Text(
+                  'You have pushㄴㅁㅇㄹㅁㄴㅇㄹㄴㅁㅇㄹㄴㅁㅇㄹㅁㄴㅇㄹㄴㅇㄹㅇㄴㅁㄹㄴㅇㄹed the button this many times:',
+                ),
+                Text(
+                  '$counter',
+                  style: Theme.of(context).textTheme.headlineMedium,
+                ),
+                const SizedBox(height: 20),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    ElevatedButton(
+                      onPressed: () {
+                        ref.read(counterProvider.notifier).decrement();
+                      },
+                      child: const Icon(Icons.remove),
+                    ),
+                    const SizedBox(width: 20),
+                    ElevatedButton(
+                      onPressed: () {
+                        ref.read(counterProvider.notifier).reset();
+                      },
+                      child: const Text('Reset'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          // 로딩 인디케이터
+          if (appState.isLoading)
+            Container(
+              color: Colors.black54,
+              child: const Center(child: CircularProgressIndicator()),
+            ),
+        ],
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
+        onPressed: () {
+          ref.read(counterProvider.notifier).increment();
+        },
         tooltip: 'Increment',
         child: const Icon(Icons.add),
-      ), // This trailing comma makes auto-formatting nicer for build methods.
+      ),
     );
+  }
+
+  IconData _getThemeIcon(AppTheme theme) {
+    switch (theme) {
+      case AppTheme.light:
+        return Icons.light_mode;
+      case AppTheme.dark:
+        return Icons.dark_mode;
+      case AppTheme.system:
+        return Icons.settings_system_daydream;
+    }
+  }
+
+  String _getThemeName(AppTheme theme) {
+    switch (theme) {
+      case AppTheme.light:
+        return '라이트 모드';
+      case AppTheme.dark:
+        return '다크 모드';
+      case AppTheme.system:
+        return '시스템 설정';
+    }
   }
 }
