@@ -1,53 +1,47 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../data/datasources/app_local_datasource.dart';
-import '../../data/repositories/app_repository_impl.dart';
-import '../../domain/use_cases/app_use_cases.dart';
-import '../viewmodels/app_viewmodel.dart';
+import '../../domain/entities/app_state.dart';
+import '../../domain/entities/app_theme.dart';
 
-/// AppLocalDataSource Provider
-final appLocalDataSourceProvider = Provider<AppLocalDataSource>((ref) {
-  return AppLocalDataSourceImpl();
-});
+/// 앱 상태를 관리하는 단일 Provider
+class AppProvider extends StateNotifier<AppState> {
+  AppProvider() : super(const AppState());
 
-/// AppRepository Provider
-final appRepositoryProvider = Provider<AppRepositoryImpl>((ref) {
-  final localDataSource = ref.watch(appLocalDataSourceProvider);
-  return AppRepositoryImpl(localDataSource);
-});
+  /// 테마 변경
+  void changeTheme(AppTheme theme) {
+    state = state.copyWith(currentTheme: theme);
+  }
 
-/// Use Case Providers
-final getAppStateProvider = Provider<GetAppState>((ref) {
-  final repository = ref.watch(appRepositoryProvider);
-  return GetAppState(repository);
-});
+  /// 언어 변경
+  void changeLanguage(String language) {
+    state = state.copyWith(language: language);
+  }
 
-final setThemeProvider = Provider<SetTheme>((ref) {
-  final repository = ref.watch(appRepositoryProvider);
-  return SetTheme(repository);
-});
+  /// 로딩 상태 변경
+  void setLoading(bool isLoading) {
+    state = state.copyWith(isLoading: isLoading);
+  }
 
-final setLanguageProvider = Provider<SetLanguage>((ref) {
-  final repository = ref.watch(appRepositoryProvider);
-  return SetLanguage(repository);
-});
+  /// 앱 상태 초기화
+  void resetAppState() {
+    state = const AppState();
+  }
 
-final setLoadingProvider = Provider<SetLoading>((ref) {
-  final repository = ref.watch(appRepositoryProvider);
-  return SetLoading(repository);
-});
+  /// 로딩 상태 토글
+  void toggleLoading() {
+    state = state.copyWith(isLoading: !state.isLoading);
+  }
 
-final resetAppStateProvider = Provider<ResetAppState>((ref) {
-  final repository = ref.watch(appRepositoryProvider);
-  return ResetAppState(repository);
-});
+  /// 현재 테마 가져오기
+  AppTheme get currentTheme => state.currentTheme;
 
-/// AppViewModel Provider
-final appViewModelProvider = ChangeNotifierProvider<AppViewModel>((ref) {
-  return AppViewModel(
-    getAppState: ref.watch(getAppStateProvider),
-    setTheme: ref.watch(setThemeProvider),
-    setLanguage: ref.watch(setLanguageProvider),
-    setLoading: ref.watch(setLoadingProvider),
-    resetAppState: ref.watch(resetAppStateProvider),
-  );
+  /// 현재 언어 가져오기
+  String get currentLanguage => state.language;
+
+  /// 로딩 상태 가져오기
+  bool get isLoading => state.isLoading;
+}
+
+/// AppProvider 인스턴스
+final appProvider = StateNotifierProvider<AppProvider, AppState>((ref) {
+  return AppProvider();
 });
